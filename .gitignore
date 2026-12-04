@@ -1,0 +1,5 @@
+**/data/raw/
+**/data/reference/
+*.pbix.bak
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
