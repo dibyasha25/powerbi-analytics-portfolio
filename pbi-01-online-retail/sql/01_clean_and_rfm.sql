@@ -94,3 +94,7 @@ SELECT
     ELSE 'Needs attention'
   END AS Segment
 FROM rfm_scored;
+
+-- Export for Power BI (data/processed is gitignored)
+COPY (SELECT CustomerID, Recency, Frequency, Monetary, R_score, F_score, M_score, RFM_code, Segment
+      FROM rfm_segments) TO 'data/processed/rfm_segments.csv' (HEADER);
