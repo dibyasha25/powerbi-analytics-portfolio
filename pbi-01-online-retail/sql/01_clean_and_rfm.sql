@@ -79,3 +79,18 @@ WITH scores AS (
 )
 SELECT *, CAST(R_score AS VARCHAR) || CAST(F_score AS VARCHAR) || CAST(M_score AS VARCHAR) AS RFM_code
 FROM scores;
+
+-- RFM segments. CASE takes the first match, so the order matters.
+-- M is not used for naming; it feeds "revenue at risk" in Power BI.
+CREATE OR REPLACE VIEW rfm_segments AS
+SELECT
+  *,
+  CASE
+    WHEN R_score >= 4 AND F_score >= 4 THEN 'Champions'
+    WHEN R_score <= 2 AND F_score >= 3 THEN 'At risk'
+    WHEN R_score >= 3 AND F_score >= 3 THEN 'Loyal'
+    WHEN R_score >= 4 AND F_score <= 2 THEN 'New / Promising'
+    WHEN R_score <= 2 AND F_score <= 2 THEN 'Hibernating'
+    ELSE 'Needs attention'
+  END AS Segment
+FROM rfm_scored;

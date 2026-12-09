@@ -38,3 +38,19 @@ Tool: Power Query in Power BI; each step below is a named applied step.
 - **Scored customers:** 4,317 (Monetary > 0 only).
 - **F_score uses fixed bands, not NTILE:** 1 invoice = 1, 2 = 2, 3 = 3, 4-5 = 4, 6+ = 5. Band sizes: 1,475 / 832 / 508 / 630 / 872. Reason: 1,475 customers (34%) have exactly 1 invoice, so NTILE would split identical behaviour across two scores by CustomerID order. Bands give the same score to the same behaviour. No band is tiny (smallest is 508); score 1 is large because one-time buyers are a real third of the base, so the cut points were kept.
 - **R_score and M_score use NTILE(5):** Recency sorts DESC so fewer days = 5; Monetary sorts ASC so more revenue = 5. Customers on a boundary day are split by CustomerID order; the effect is under one day of recency.
+
+## RFM segments (view `rfm_segments`)
+CASE order, first match wins: Champions (R>=4, F>=4); At risk (R<=2, F>=3); Loyal (R>=3, F>=3); New / Promising (R>=4, F<=2); Hibernating (R<=2, F<=2); Needs attention (everything else). M is not used for naming; it is the revenue-at-risk measure.
+
+| Segment | Customers | Revenue (GBP) |
+|---|---|---|
+| Champions | 1,017 | 5,553,055.35 |
+| Loyal | 594 | 1,073,306.43 |
+| Hibernating | 1,329 | 590,898.01 |
+| At risk | 399 | 587,836.62 |
+| New / Promising | 506 | 247,207.92 |
+| Needs attention | 472 | 239,444.23 |
+
+- Checks: segments sum to 4,317 customers and GBP 8,291,748.56, equal to rfm_base with Monetary > 0.
+- **Headline:** 399 At risk customers (avg 4.3 invoices, ~135 days since last purchase) hold GBP 587,836.62, about 7.1% of scored revenue.
+- Reconciliation to Net Revenue (9,737,069.01): guest lines without CustomerID +1,458,549.59; 22 excluded customers -2,817.90; 33 cancellation-only customers -10,411.24. These three sum to the 1,445,320.45 gap.
