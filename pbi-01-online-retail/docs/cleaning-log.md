@@ -52,5 +52,6 @@ CASE order, first match wins: Champions (R>=4, F>=4); At risk (R<=2, F>=3); Loya
 | Needs attention | 472 | 239,444.23 |
 
 - Checks: segments sum to 4,317 customers and GBP 8,291,748.56, equal to rfm_base with Monetary > 0.
-- **Headline:** 399 At risk customers (avg 4.3 invoices, ~135 days since last purchase) hold GBP 587,836.62, about 7.1% of scored revenue.
-- Reconciliation to Net Revenue (9,737,069.01): guest lines without CustomerID +1,458,549.59; 22 excluded customers -2,817.90; 33 cancellation-only customers -10,411.24. These three sum to the 1,445,320.45 gap.
+- **Champions:** 1,017 customers (23.6%) hold GBP 5,553,055.35, 67.0% of scored revenue.
+- **Headline:** 399 At risk customers (avg 4.3 invoices, ~135 days since last purchase) hold GBP 587,836.62, about 7.1% of scored revenue. Wording: this is historical spend by customers who have gone quiet, not a forecast of lost future revenue.
+- Reconciliation to Net Revenue (9,737,069.01): guest lines without CustomerID +1,458,549.59; 22 excluded customers -2,817.90; 33 cancellation-only customers -10,411.24. These three sum to the 1,445,320.45 gap (proved by query: guest revenue 1,458,549.59 comes from `SUM(LineRevenue) WHERE CustomerID IS NULL`). Guest revenue plus the 22 excluded customers alone is 1,455,731.69, so the 33 cancellation-only customers are needed to close the chain.
