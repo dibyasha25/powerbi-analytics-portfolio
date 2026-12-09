@@ -35,3 +35,23 @@ SELECT
   Country,
   Quantity * UnitPrice AS LineRevenue
 FROM step3;
+
+-- Check against Power BI Net Revenue card (expected 9,737,069.01)
+SELECT ROUND(SUM(LineRevenue), 2) AS net_revenue FROM clean;
+
+-- RFM base: one row per customer with at least one purchase line.
+-- Recency  = days from the customer's last purchase to snapshot (day after last invoice date)
+-- Frequency = distinct non-cancelled invoices
+-- Monetary  = net revenue (cancellations netted off)
+CREATE OR REPLACE VIEW rfm_base AS
+SELECT
+  CustomerID,
+  DATE_DIFF('day',
+            MAX(InvoiceDate) FILTER (WHERE Quantity > 0)::DATE,
+            (SELECT MAX(InvoiceDate)::DATE + 1 FROM clean)) AS Recency,
+  COUNT(DISTINCT InvoiceNo) FILTER (WHERE InvoiceNo NOT LIKE 'C%') AS Frequency,
+  ROUND(SUM(LineRevenue), 2) AS Monetary
+FROM clean
+WHERE CustomerID IS NOT NULL
+GROUP BY CustomerID
+HAVING COUNT(*) FILTER (WHERE Quantity > 0) > 0;

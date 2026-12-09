@@ -26,3 +26,10 @@ Tool: Power Query in Power BI; each step below is a named applied step.
 1. **Duplicates:** drop rows identical across all 8 columns, keeping one copy (`SELECT DISTINCT *`). 541,909 -> 536,641.
 2. **Bad-debt:** drop rows where `InvoiceNo LIKE 'A%'` (accounting adjustments, e.g. A563185). 536,641 -> 536,638.
 3. **Write-offs:** drop rows where ALL of these hold: `Quantity < 0`, `InvoiceNo NOT LIKE 'C%'` (not a cancellation), `UnitPrice = 0`, `CustomerID IS NULL`. 536,638 -> 535,302.
+
+## RFM decisions (sql/01_clean_and_rfm.sql, view `rfm_base`)
+- **Purchase line:** `Quantity > 0` and `InvoiceNo NOT LIKE 'C%'`. Non-product codes (postage, fees, manual lines) are included as purchases. Reason: they are real charges to the customer and are already in Net Revenue (9,737,069.01), so the RFM data stays reconciled with the dashboard. Side effect: a customer who only ever bought POST still counts as a customer.
+- **Customers:** 4,339 customers with an ID and at least one purchase line (4,372 have an ID; 33 only have cancellations).
+- **Snapshot date:** 2011-12-10, the day after the last invoice (9 Dec 2011). Recency ranges 1 to 374 days.
+- **Frequency:** distinct non-cancelled invoices. **Monetary:** net revenue, cancellations netted off, rounded to 2 decimals.
+- **Excluded from scoring:** the 22 customers with Monetary <= 0. They returned as much as they bought, so they can't be ranked as buyers. This leaves **4,317 scored customers**.
