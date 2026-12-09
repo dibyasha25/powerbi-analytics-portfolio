@@ -1,0 +1,33 @@
+{
+  "name": "PBI-01 Pear Night",
+  "dataColors": ["#BED050", "#98938B", "#E00001"],
+  "background": "#13140E",
+  "foreground": "#F2F1EC",
+  "tableAccent": "#BED050",
+  "good": "#BED050",
+  "neutral": "#98938B",
+  "bad": "#E00001",
+  "textClasses": {
+    "callout": { "fontFace": "Segoe UI Semibold", "color": "#F2F1EC" },
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#F2F1EC" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#F2F1EC" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#98938B" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#1E1F18" } }, "transparency": 0 }],
+        "border": [{ "show": false }],
+        "title": [{ "fontColor": { "solid": { "color": "#F2F1EC" } } }],
+        "valueAxis": [{ "gridlineColor": { "solid": { "color": "#3A3B33" } }, "labelColor": { "solid": { "color": "#98938B" } } }],
+        "categoryAxis": [{ "labelColor": { "solid": { "color": "#98938B" } } }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#13140E" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#13140E" } } }]
+      }
+    }
+  }
+}

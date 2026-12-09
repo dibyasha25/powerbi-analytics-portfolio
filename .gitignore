@@ -3,3 +3,4 @@
 *.pbix.bak
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
+*_broken.pbix
