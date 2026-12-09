@@ -5,3 +5,33 @@ CREATE OR REPLACE VIEW raw AS
 SELECT * FROM read_csv_auto('data/processed/online_retail_raw.csv');
 
 SELECT COUNT(*) AS raw_rows FROM raw;
+
+-- Step 1: exact duplicates
+CREATE OR REPLACE VIEW step1 AS
+SELECT DISTINCT * FROM raw;
+
+-- Step 2: bad-debt adjustments (invoice numbers starting with A)
+CREATE OR REPLACE VIEW step2 AS
+SELECT * FROM step1
+WHERE InvoiceNo NOT LIKE 'A%';
+
+-- Step 3: stock write-offs (negative qty, not a cancellation, GBP 0, no customer)
+CREATE OR REPLACE VIEW step3 AS
+SELECT * FROM step2
+WHERE NOT (Quantity < 0
+           AND InvoiceNo NOT LIKE 'C%'
+           AND UnitPrice = 0
+           AND CustomerID IS NULL);
+
+CREATE OR REPLACE VIEW clean AS
+SELECT
+  InvoiceNo,
+  UPPER(StockCode) AS StockCode,
+  Description,
+  Quantity,
+  InvoiceDate,
+  UnitPrice,
+  CAST(CustomerID AS INTEGER) AS CustomerID,
+  Country,
+  Quantity * UnitPrice AS LineRevenue
+FROM step3;

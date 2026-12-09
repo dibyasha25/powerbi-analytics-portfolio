@@ -21,3 +21,8 @@ Tool: Power Query in Power BI; each step below is a named applied step.
 - DCGS… stock codes are real products, so not flagged as non-product.
 - December 2011 has only 8 trading days (1–9 Dec): partial month.
 - Biggest finding: the two largest orders never happened. Customer 12346's 74,215 jars (£77,183.60) were cancelled 16 minutes later (C541433); customer 16446's 80,995 items (£168,469.60) 12 minutes later (C581484).
+
+## Exact rules (as implemented in sql/01_clean_and_rfm.sql)
+1. **Duplicates:** drop rows identical across all 8 columns, keeping one copy (`SELECT DISTINCT *`). 541,909 -> 536,641.
+2. **Bad-debt:** drop rows where `InvoiceNo LIKE 'A%'` (accounting adjustments, e.g. A563185). 536,641 -> 536,638.
+3. **Write-offs:** drop rows where ALL of these hold: `Quantity < 0`, `InvoiceNo NOT LIKE 'C%'` (not a cancellation), `UnitPrice = 0`, `CustomerID IS NULL`. 536,638 -> 535,302.
