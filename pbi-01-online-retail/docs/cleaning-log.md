@@ -33,3 +33,8 @@ Tool: Power Query in Power BI; each step below is a named applied step.
 - **Snapshot date:** 2011-12-10, the day after the last invoice (9 Dec 2011). Recency ranges 1 to 374 days.
 - **Frequency:** distinct non-cancelled invoices. **Monetary:** net revenue, cancellations netted off, rounded to 2 decimals.
 - **Excluded from scoring:** the 22 customers with Monetary <= 0. They returned as much as they bought, so they can't be ranked as buyers. This leaves **4,317 scored customers**.
+
+## RFM scoring (view `rfm_scored`)
+- **Scored customers:** 4,317 (Monetary > 0 only).
+- **F_score uses fixed bands, not NTILE:** 1 invoice = 1, 2 = 2, 3 = 3, 4-5 = 4, 6+ = 5. Band sizes: 1,475 / 832 / 508 / 630 / 872. Reason: 1,475 customers (34%) have exactly 1 invoice, so NTILE would split identical behaviour across two scores by CustomerID order. Bands give the same score to the same behaviour. No band is tiny (smallest is 508); score 1 is large because one-time buyers are a real third of the base, so the cut points were kept.
+- **R_score and M_score use NTILE(5):** Recency sorts DESC so fewer days = 5; Monetary sorts ASC so more revenue = 5. Customers on a boundary day are split by CustomerID order; the effect is under one day of recency.

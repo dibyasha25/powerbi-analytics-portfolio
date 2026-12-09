@@ -55,3 +55,27 @@ FROM clean
 WHERE CustomerID IS NOT NULL
 GROUP BY CustomerID
 HAVING COUNT(*) FILTER (WHERE Quantity > 0) > 0;
+
+-- RFM scores, 5 = best. Customers with Monetary <= 0 are excluded.
+-- R and M: quintiles (NTILE). Recency sorts DESC so the most recent buyers land in 5.
+--   CustomerID is a tie-breaker so ties split the same way on every run.
+-- F: fixed bands, because a third of customers have exactly 1 invoice and NTILE
+--   would give identical behaviour different scores.
+CREATE OR REPLACE VIEW rfm_scored AS
+WITH scores AS (
+  SELECT
+    CustomerID, Recency, Frequency, Monetary,
+    NTILE(5) OVER (ORDER BY Recency DESC, CustomerID) AS R_score,
+    CASE
+      WHEN Frequency = 1 THEN 1
+      WHEN Frequency = 2 THEN 2
+      WHEN Frequency = 3 THEN 3
+      WHEN Frequency BETWEEN 4 AND 5 THEN 4
+      ELSE 5
+    END AS F_score,
+    NTILE(5) OVER (ORDER BY Monetary ASC, CustomerID) AS M_score
+  FROM rfm_base
+  WHERE Monetary > 0
+)
+SELECT *, CAST(R_score AS VARCHAR) || CAST(F_score AS VARCHAR) || CAST(M_score AS VARCHAR) AS RFM_code
+FROM scores;
