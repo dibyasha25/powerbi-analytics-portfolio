@@ -1,77 +1,69 @@
-# PBI-01 · Online Retail: Who Are Our Best Customers, and Who Are We Losing?
+# PBI-01: Online Retail Customer Segmentation (RFM)
 
-> **Status:** work in progress (Dec 2026). Data cleaning ✅ · Data model ⏳ · Dashboard ⏳ · Customer segmentation (RFM) ⏳
-
-A Power BI project on one year of real transactions from a UK online gift retailer. The goal is a dashboard a CRM / marketing manager can use to decide **where to spend retention budget**.
-
-## Business questions
-
-1. Who are the most valuable customers, and how concentrated is revenue among them?
-2. Which valuable customers are slipping away, and how much revenue is at stake?
-3. Which customer segment should get which action: reward, win back, nurture, or ignore?
+**Business question:** Which customers are worth keeping, and which valuable
+customers are slipping away?
+**Stakeholder:** a CRM / marketing manager deciding where to spend retention budget.
 
 ## Key findings
-
-**Finding 1: the two biggest orders in the dataset never happened.**
-Customer 12346's single order of 74,215 storage jars (£77,183.60) was cancelled 16 minutes later (invoice C541433). Customer 16446's order of 80,995 paper-craft items (£168,469.60) was cancelled 12 minutes later (C581484). Any analysis that drops cancellations instead of netting them counts £245k of revenue that never existed and ranks two zero-value customers among the "most valuable".
-
-*(Findings on segments, revenue concentration and at-risk customers will be added as the dashboard is built.)*
+- **Champions are 24% of scored customers but 67% of scored revenue**
+  (£5.55M of £8.29M).
+- **399 "At risk" customers hold £588K (7.1%) of historical spend.** They placed
+  4.3 orders on average and have been quiet for about 135 days: the best
+  win-back target.
+- **15.6% of invoices are cancellations** (about £894K of value).
+- **Ranking products by gross revenue is misleading.** Two giant orders that were
+  later cancelled ranked in the top 10 (e.g. Paper Craft, Little Birdie, £168K)
+  but net to almost nothing, so the dashboard ranks by net revenue.
 
 ## Dashboard
+![Overview](docs/screenshots/overview_v2.png)
+![Segments](docs/screenshots/segments.png)
 
-*(Screenshots will go here: Overview · Customer segments · At-risk customers.)*
+[Full report (PDF)](docs/online_retail_dashboard.pdf)
 
 ## Data
-
-- **Source:** [UCI Machine Learning Repository: Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail) (Chen, 2015).
-- **Licence:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Citation:** Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33
-- **Coverage:** 1 Dec 2010 – 9 Dec 2011, 541,909 invoice lines, 8 columns.
-- **Grain:** one row per invoice line (invoice × product).
-- **Not in this repo:** the raw `.xlsx` (download it from UCI into `data/raw/`).
-
-## Data traps found during cleaning
-
-| Trap | Size | What I did |
-| --- | --- | --- |
-| Exact duplicate rows | 5,268 rows | Removed |
-| Cancellations ('C' invoices, negative quantity) | 9,251 rows | **Kept and flagged**, so revenue can be netted |
-| Bad-debt accounting adjustments ('A' invoices) | 3 rows | Removed: not sales |
-| Stock write-offs (negative qty, not cancellations, £0, no customer) | 1,336 rows | Removed: inventory adjustments, not sales |
-| Product codes that differ only by upper/lower case | 112 codes | Uppercased: Power BI relationships ignore case |
-| Non-product codes (postage, fees, manual adjustments, vouchers) | 2,937 rows | Flagged; excluded from product analysis only |
-| Guest checkouts (no CustomerID) | 133,698 rows (15% of net revenue) | Kept in sales totals; excluded from customer segmentation |
-| December 2011 has only 8 trading days | 1 month | Marked as a partial month in trends |
-
-Full step-by-step log with row counts: [`docs/cleaning-log.md`](docs/cleaning-log.md).
-
-**Result:** 535,302 clean rows · gross sales £10,631,048.74 · cancellations −£893,979.73 · **net revenue £9,737,069.01**.
+UCI Online Retail dataset (Chen, 2015): 541,909 invoice lines, 1 Dec 2010 to
+9 Dec 2011, a UK online gift retailer with many wholesale customers.
+**Grain:** one row per invoice line.
+**Licence and citation:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/legalcode).
+Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository.
+https://doi.org/10.24432/C5BW33
 
 ## Approach
+1. **Clean** in Power Query and again in DuckDB SQL; the row counts match at every step
+   (541,909 → 536,641 → 536,638 → 535,302). Rules are in `docs/cleaning-log.md`.
+2. **Model** a star schema in Power BI: `fact_sales`, `dim_customer`, `dim_product`, `dim_date`.
+3. **Score** customers with RFM in SQL (`sql/01_clean_and_rfm.sql`): Recency and
+   Monetary with `NTILE(5)`, Frequency in value bands, because one-time buyers are 34%
+   of customers and `NTILE` would split identical customers.
+4. **Segment** into Champions, Loyal, At risk, New / Promising, Needs attention, Hibernating.
+5. **Report** in two pages with a "So what?" box on each.
 
-1. **Clean** in Power Query: 9 named steps, each one a line in the cleaning log.
-2. **Model** as a star schema: `fact_sales` + `dim_customer`, `dim_product`, `dim_date`, with all measures in a `_Measures` table.
-3. **Segment** customers with RFM (Recency, Frequency, Monetary) scored into quintiles with SQL `NTILE(5)` in DuckDB, cross-checked against the Power BI totals.
-4. **Dashboard:** Overview, Customer segments, At-risk customers.
+## Data traps I found
+- 5,268 exact duplicate lines; 3 bad-debt adjustment rows; 1,336 stock write-offs.
+- 9,251 cancellation lines (invoice numbers starting with C) and 2,937 non-product
+  lines (postage, fees, manual entries).
+- 25% of lines have no customer ID (guest checkouts, £1.46M of revenue); they cannot be segmented.
+- December 2011 covers only 1 to 9 December, so it looks like a collapse but is not.
+- Zero-price lines carry stock notes (check, mailout, website fixed) as descriptions.
+- Gross revenue rankings are inflated by orders that were cancelled later.
+- 8 customers appear under more than one country.
 
-## Repo layout
-
-```
-pbi-01-online-retail/
-├── data/raw/            # Online_Retail.xlsx (not committed)
-├── docs/
-│   ├── cleaning-log.md
-│   └── screenshots/
-├── powerbi/online_retail_rfm.pbix
-└── README.md
-```
+## Reconciliation
+Scored revenue £8,291,748.56 = Net Revenue £9,737,069.01 minus guest lines
+£1,458,549.59 (and the effect of 55 unscored customers). Every number on the
+dashboard is reproducible from the SQL file.
 
 ## How to run
-
-1. Download `Online Retail.xlsx` from the UCI link above and save it as `data/raw/Online_Retail.xlsx`.
-2. Open `powerbi/online_retail_rfm.pbix` in an up-to-date Power BI Desktop.
-3. If Power BI can't find the file, go to **Transform data → Data source settings** and point it at your copy, then **Refresh**.
+1. Download the raw file from UCI into `data/raw/` (not committed).
+2. `python scripts/q.py "SELECT COUNT(*) FROM clean"` rebuilds the cleaning and RFM views.
+3. Open `powerbi/online_retail_rfm.pbix` in Power BI Desktop.
 
 ## What I learned
-
-*(To write at the end, in my own words.)*
+Cancellations have to be netted, not dropped: the two largest orders in the data never
+happened, and ranking by gross revenue would have put them at the top. With a third of
+customers on exactly one invoice, `NTILE` gave identical customers different Frequency
+scores, so I switched to fixed bands. Zero-price stock notes overwrote real product names,
+and I fixed it by ignoring those lines when choosing a name. Building the cleaning in both
+Power Query and SQL, and matching row counts at every step, caught mistakes that one tool
+alone would have hidden.

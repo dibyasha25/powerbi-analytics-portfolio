@@ -20,6 +20,7 @@ Tool: Power Query in Power BI; each step below is a named applied step.
 - 1,174 rows have UnitPrice 0 with positive quantity — kept (add £0); likely free items/samples.
 - DCGS… stock codes are real products, so not flagged as non-product.
 - December 2011 has only 8 trading days (1–9 Dec): partial month.
+- Zero-price lines carry stock notes (check, mailout, website fixed) as Description. dim_product ignores them when picking a product name.
 - Biggest finding: the two largest orders never happened. Customer 12346's 74,215 jars (£77,183.60) were cancelled 16 minutes later (C541433); customer 16446's 80,995 items (£168,469.60) 12 minutes later (C581484).
 
 ## Exact rules (as implemented in sql/01_clean_and_rfm.sql)
